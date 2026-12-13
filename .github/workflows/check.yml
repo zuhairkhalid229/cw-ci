@@ -1,0 +1,40 @@
+name: check
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [main, feat/1695-domains-multi-cluster-filter]
+    continue-on-error: ${{ matrix.ref == 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: zuhairkhalid229/cadence-web
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+      - name: Bring the new tests onto base
+        if: matrix.ref == 'main'
+        run: |
+          git fetch origin feat/1695-domains-multi-cluster-filter
+          git checkout FETCH_HEAD -- src/views/domains-page/config/__tests__ src/views/domains-page/domains-page-filters-cluster-name/__tests__
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run install-idl && npm run generate:idl
+      - name: lint
+        if: matrix.ref != 'main'
+        run: npm run lint
+      - name: typecheck
+        if: matrix.ref != 'main'
+        run: npm run typecheck
+      - name: new tests
+        run: TZ=UTC npx jest --config jest.config.ts src/views/domains-page/config src/views/domains-page/domains-page-filters-cluster-name
+      - name: full tests
+        if: matrix.ref != 'main'
+        run: npm run test
+      - name: build
+        if: matrix.ref != 'main'
+        run: npm run build
