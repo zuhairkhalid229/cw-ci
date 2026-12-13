@@ -6,8 +6,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [main, feat/1695-domains-multi-cluster-filter]
-    continue-on-error: ${{ matrix.ref == 'main' }}
+        ref: [master, feat/1695-domains-multi-cluster-filter]
+    continue-on-error: ${{ matrix.ref == 'master' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,7 +15,7 @@ jobs:
           ref: ${{ matrix.ref }}
           fetch-depth: 0
       - name: Bring the new tests onto base
-        if: matrix.ref == 'main'
+        if: matrix.ref == 'master'
         run: |
           git fetch origin feat/1695-domains-multi-cluster-filter
           git checkout FETCH_HEAD -- src/views/domains-page/config/__tests__ src/views/domains-page/domains-page-filters-cluster-name/__tests__
@@ -25,16 +25,16 @@ jobs:
       - run: npm ci
       - run: npm run install-idl && npm run generate:idl
       - name: lint
-        if: matrix.ref != 'main'
+        if: matrix.ref != 'master'
         run: npm run lint
       - name: typecheck
-        if: matrix.ref != 'main'
+        if: matrix.ref != 'master'
         run: npm run typecheck
       - name: new tests
         run: TZ=UTC npx jest --config jest.config.ts src/views/domains-page/config src/views/domains-page/domains-page-filters-cluster-name
       - name: full tests
-        if: matrix.ref != 'main'
+        if: matrix.ref != 'master'
         run: npm run test
       - name: build
-        if: matrix.ref != 'main'
+        if: matrix.ref != 'master'
         run: npm run build
