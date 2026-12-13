@@ -31,7 +31,7 @@ jobs:
         if: matrix.ref != 'master'
         run: npm run typecheck
       - name: new tests
-        run: TZ=UTC npx jest --config jest.config.ts src/views/domains-page/config src/views/domains-page/domains-page-filters-cluster-name
+        run: TZ=UTC npx jest --config jest.config.ts --coverage=false src/views/domains-page/config src/views/domains-page/domains-page-filters-cluster-name
       - name: full tests
         if: matrix.ref != 'master'
         run: npm run test
